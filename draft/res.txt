@@ -1,0 +1,75 @@
+Liste des tâches lues et rangées par titre croissant
+		====================
+JOB A
+	preceeded by [ ]
+	followed by [ B C ]
+	iDeg=0	oDeg=2	life=1.00	rank=U	early=U	late=U	totale= U	critical= N
+JOB B
+	preceeded by [ A ]
+	followed by [ C ]
+	iDeg=1	oDeg=1	life=2.00	rank=U	early=U	late=U	totale= U	critical= N
+JOB C
+	preceeded by [ A B ]
+	followed by [ ]
+	iDeg=2	oDeg=0	life=3.00	rank=U	early=U	late=U	totale= U	critical= N
+		====================
+
+Liste des tâches triées par degrée d'entrée croissant
+		====================
+JOB A
+	preceeded by [ ]
+	followed by [ B C ]
+	iDeg=0	oDeg=2	life=1.00	rank=U	early=U	late=U	totale= U	critical= N
+JOB B
+	preceeded by [ A ]
+	followed by [ C ]
+	iDeg=1	oDeg=1	life=2.00	rank=U	early=U	late=U	totale= U	critical= N
+JOB C
+	preceeded by [ A B ]
+	followed by [ ]
+	iDeg=2	oDeg=0	life=3.00	rank=U	early=U	late=U	totale= U	critical= N
+		====================
+
+Liste des tâches triées par rang croissant
+		====================
+JOB A
+	preceeded by [ ]
+	followed by [ B C ]
+	iDeg=0	oDeg=2	life=1.00	rank=0	early=U	late=U	totale= U	critical= N
+JOB B
+	preceeded by [ A ]
+	followed by [ C ]
+	iDeg=1	oDeg=1	life=2.00	rank=1	early=U	late=U	totale= U	critical= N
+JOB C
+	preceeded by [ A B ]
+	followed by [ ]
+	iDeg=2	oDeg=0	life=3.00	rank=2	early=U	late=U	totale= U	critical= N
+		====================
+
+Prune edges
+edge [ A |----> C ] is pruned from G
+
+Marges totales des tâches
+		====================
+JOB alpha
+	preceeded by [ ]
+	followed by [ A ]
+	iDeg=0	oDeg=1	life=0.00	rank=-1	early=0.00	late=0.00	totale= 0.00	critical= Y
+JOB A
+	preceeded by [ alpha ]
+	followed by [ B ]
+	iDeg=1	oDeg=2	life=1.00	rank=0	early=0.00	late=0.00	totale= 0.00	critical= Y
+JOB B
+	preceeded by [ A ]
+	followed by [ C ]
+	iDeg=1	oDeg=1	life=2.00	rank=1	early=1.00	late=1.00	totale= 0.00	critical= Y
+JOB C
+	preceeded by [ B ]
+	followed by [ omega ]
+	iDeg=2	oDeg=0	life=3.00	rank=2	early=3.00	late=3.00	totale= 0.00	critical= Y
+JOB omega
+	preceeded by [ C ]
+	followed by [ ]
+	iDeg=0	oDeg=0	life=0.00	rank=3	early=6.00	late=6.00	totale= U	critical= Y
+		====================
+

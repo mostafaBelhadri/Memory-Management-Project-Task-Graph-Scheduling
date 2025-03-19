@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "stdlib.h": "c",
+        "list_1.h": "c",
+        "job_1.h": "c"
+    }
+}
