@@ -1,60 +1,124 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <assert.h>
-#include "job_1.h"
-#include "job_2.h"
 #include "list_1.h"
 #include "list_2.h"
+#include "job_1.h"
+#include "job_2.h"
 #include "rank.h"
 
-// Fonction pour calculer le rang des tâches
 void ranking(list_t * G) {
+    assert(G);
+    int rang = 0;
+    list_t * candidats = new_list();
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
-        job_t * J = (job_t *)get_data(E);
-        if (is_empty(J->precedence)) {
-            J->rank = 0;
-        } else {
-            int max_rank = -1;
-            for (elmlist_t * P = get_head(J->precedence); P; P = get_suc(P)) {
-                job_t * predJ = (job_t *)get_data(P);
-                if (predJ->rank > max_rank) {
-                    max_rank = predJ->rank;
-                }
-            }
-            J->rank = max_rank + 1;
+        job_t * J = get_data(E);
+        J->dyn_input_degree = J->input_degree;
+        if (J->dyn_input_degree == 0) {
+            queue(candidats, J);
         }
     }
+
+    while (!is_empty(candidats)) {
+        int n = get_numelm(candidats);
+        for (int i = 0; i < n; i++) {
+            job_t * J = get_data(get_head(candidats));
+            take_out(candidats, J);
+            J->rank = rang;
+
+            for (elmlist_t * E = get_head(J->posteriority); E; E = get_suc(E)) {
+                job_t * succ = get_data(E);
+                succ->dyn_input_degree--;
+                if (succ->dyn_input_degree == 0) {
+                    queue(candidats, succ);
+                }
+            }
+        }
+        rang++;
+    }
+    free(candidats);
 }
 
-// Fonction pour supprimer les arcs inutiles
 void prune(list_t * G) {
+    assert(G);
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
-        job_t * J = (job_t *)get_data(E);
-        for (elmlist_t * P = get_head(J->precedence); P; P = get_suc(P)) {
-            job_t * predJ = (job_t *)get_data(P);
-            if (predJ->rank == J->rank - 1) {
-                take_out(J->precedence, predJ);
+        job_t * J = get_data(E);
+        elmlist_t * next;
+        for (elmlist_t * P = get_head(J->posteriority); P; P = next) {
+            next = get_suc(P);
+            job_t * succ = get_data(P);
+            if (J->rank + 1 != succ->rank) {
+                take_out(J->posteriority, succ);
+                take_out(succ->precedence, J);
+                J->output_degree--;
+                succ->input_degree--;
+                printf("edge [ %s |----> %s ] is pruned from G\n", J->title, succ->title);
             }
         }
     }
 }
 
-// Fonction pour calculer les marges
 void marges(list_t * G) {
+    assert(G);
+    // Au plus tôt
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
-        job_t * J = (job_t *)get_data(E);
-        if (is_empty(J->posteriority)) {
-            J->au_plus_tard = J->au_plus_tot;
-        } else {
-            double min_late = 1e9;
-            for (elmlist_t * P = get_head(J->posteriority); P; P = get_suc(P)) {
-                job_t * postJ = (job_t *)get_data(P);
-                if (postJ->au_plus_tard - postJ->life < min_late) {
-                    min_late = postJ->au_plus_tard - postJ->life;
+        job_t * J = get_data(E);
+        if (J->rank == 0) J->au_plus_tot = 0;
+        else J->au_plus_tot = -1;
+    }
+
+    for (int r = 0; ; r++) {
+        bool updated = false;
+        for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
+            job_t * J = get_data(E);
+            if (J->rank == r) {
+                for (elmlist_t * P = get_head(J->posteriority); P; P = get_suc(P)) {
+                    job_t * succ = get_data(P);
+                    double tmp = J->au_plus_tot + J->life;
+                    if (succ->au_plus_tot < tmp) {
+                        succ->au_plus_tot = tmp;
+                        updated = true;
+                    }
                 }
             }
-            J->au_plus_tard = min_late;
         }
+        if (!updated) break;
+    }
+
+    // Au plus tard
+    double duree = 0;
+    for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
+        job_t * J = get_data(E);
+        double fin = J->au_plus_tot + J->life;
+        if (fin > duree) duree = fin;
+    }
+
+    for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
+        job_t * J = get_data(E);
+        if (get_numelm(J->posteriority) == 0) J->au_plus_tard = duree;
+        else J->au_plus_tard = -1;
+    }
+
+    for (int r = 1000; r >= 0; r--) {
+        for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
+            job_t * J = get_data(E);
+            if (J->rank == r) {
+                for (elmlist_t * P = get_head(J->posteriority); P; P = get_suc(P)) {
+                    job_t * succ = get_data(P);
+                    double tmp = succ->au_plus_tard - J->life;
+                    if (J->au_plus_tard < 0 || tmp < J->au_plus_tard) {
+                        J->au_plus_tard = tmp;
+                    }
+                }
+            }
+        }
+    }
+
+    // Marges et critique
+    for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
+        job_t * J = get_data(E);
         J->marge_totale = J->au_plus_tard - J->au_plus_tot;
+        J->critique = (J->marge_totale == 0);
     }
 }

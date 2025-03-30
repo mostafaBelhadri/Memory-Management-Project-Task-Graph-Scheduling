@@ -3,6 +3,8 @@
 #include <assert.h>
 #include "list_1.h"
 #include "list_2.h"
+#include "job_1.h"  // Pour job_t
+#include "job_2.h"  // Pour get_job_title()
 
 
 
@@ -49,6 +51,7 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
 
           }
           precedence->head = E;
+          precedence->numelm++; 
       } else {
           // Ajout en tête de `posteriority`
           E->suc = posteriority->head;
@@ -59,6 +62,7 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
               posteriority->tail = E;
           }
           posteriority->head = E;
+          posteriority->numelm++; 
       }
 
       E = next;  // Passe à l'élément suivant
@@ -68,75 +72,54 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
 
 
 
-void quick_sort(list_t * L, int (*cmpFct)()){
+void quick_sort(list_t *L, int (*cmpFct)(void *, void *)) {
+    if (!L || L->numelm <= 1) return;
 
-  assert(L && cmpFct);
-  if(L->numelm > 1){
-    elmlist_t * pivot = get_head(L);
-printf("Pivot obtenu : %p\n", pivot);
-if (pivot != NULL) {
-    printf("Pivot choisi : %s\n", (char *)pivot->data);
-} else {
-    printf("⚠ Erreur : `get_head(L)` a retourné NULL !\n");
-}
+    elmlist_t *pivot = get_head(L);
+    list_t *precedence = new_list();
+    list_t *posteriority = new_list();
 
-
-    L->head = get_suc(pivot);
-    pivot->pred = NULL;
+    // Retirer le pivot de la liste
+    L->head = pivot->suc;
+    if (L->head)
+        L->head->pred = NULL;
     pivot->suc = NULL;
-    list_t * precedence = new_list();
-    list_t * posteriority = new_list();
-    printf("Pivot choisi : %s\n", (char *)pivot->data);
+    L->numelm--;
 
-    if (pivot->data == NULL) {
-      printf("⚠ Erreur : `pivot->data` est NULL avant partition() !\n");
-  } else {
-      printf("✅ `pivot->data` avant partition : %s\n", (char *)pivot->data);
-  }
-  
-    partition(L,pivot,precedence,posteriority,cmpFct);
-    /** @alert
-	Dans la précédente version il faut mettre en commentaire les lignes suivantes
-     */
-    // elmlist_t * S;
-    // for(elmlist_t * E = L->head; E; E = S){
-    //   S = E->suc;
-    //   free(E);
-    // }
-    
-    if(is_empty(precedence)){
-      L->head = pivot;
-      L->tail = pivot;
-      L->numelm = 1;
-    }else{
-      printf("Avant quick_sort : head=%p, numelm=%d\n", L->head, L->numelm);
+    printf("Pivot choisi : %s\n", get_job_title((job_t *)pivot->data));
+    partition(L, pivot, precedence, posteriority, cmpFct);
 
-      quick_sort(precedence,cmpFct);
-      printf("Après quick_sort (precedence) : head=%p, numelm=%d\n", precedence->head, precedence->numelm);
-
-      L->head = precedence->head;
-      L->tail = precedence->tail;
-      L->numelm = precedence->numelm;
-      pivot->pred= L->tail;
-      L->tail->suc = pivot;
-      L->tail = pivot;
-      L->numelm += 1;
+    // Nettoyer l'ancienne liste (ne rien faire, on va la reconstruire)
+    if (!is_empty(precedence)) {
+        quick_sort(precedence, cmpFct);
     }
-    if(!is_empty(posteriority)){
-      quick_sort(posteriority,cmpFct);
-      printf("Après quick_sort (posteriority) : head=%p, numelm=%d\n", posteriority->head, posteriority->numelm);
-
-      posteriority->head->pred = pivot;
-      set_suc(pivot, posteriority->head);
-      L->tail = posteriority->tail;
-      L->numelm += posteriority->numelm;
+    if (!is_empty(posteriority)) {
+        quick_sort(posteriority, cmpFct);
     }
-    del_list(&precedence, NULL);
-    del_list(&posteriority, NULL);
-    printf("Après quick_sort : head=%p, tail=%p, numelm=%d\n", L->head, L->tail, L->numelm);
 
-    printf("Après tri precedence : head=%p, numelm=%d\n", precedence->head, precedence->numelm);
-printf("Après tri posteriority : head=%p, numelm=%d\n", posteriority->head, posteriority->numelm);
+    // Reconstituer L
+    if (!is_empty(precedence)) {
+        L->head = precedence->head;
+        precedence->tail->suc = pivot;
+        pivot->pred = precedence->tail;
+    } else {
+        L->head = pivot;
+        pivot->pred = NULL;
+    }
 
-  }
+    if (!is_empty(posteriority)) {
+        pivot->suc = posteriority->head;
+        posteriority->head->pred = pivot;
+        L->tail = posteriority->tail;
+    } else {
+        pivot->suc = NULL;
+        L->tail = pivot;
+    }
+
+    L->numelm = 1 + get_numelm(precedence) + get_numelm(posteriority);
+
+    // Libération mémoire des listes temporaires
+    free(precedence);
+    free(posteriority);
 }
+

@@ -27,7 +27,7 @@ list_t * read_graph(char * filename) {
 
         job_t * J = new_job(job_name);
         find(G, (void **)&J, &titleJobCmp_void, &free_job_void);
-        if (J == G->head) {
+        if (G->head && G->head->data == J){
             printf("⚠ %s est déjà dans G (pas besoin de l'insérer)\n", J->title);
         } else {
             printf("✅ Ajout manuel de %s dans G\n", J->title);
