@@ -2,9 +2,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "list_1.h"
-#include "list_2.h"
-#include "job_1.h"  // Pour job_t
-#include "job_2.h"  // Pour get_job_title()
+#include "job_1.h"
 
 
 
@@ -19,9 +17,8 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
   elmlist_t *E = L->head;
 
   while (E) {
-      elmlist_t *next = E->suc;  // Sauvegarde de l'élément suivant
+      elmlist_t *next = E->suc;
       
-      // Suppression de l'élément de la liste originale
       if (E->pred) {
           E->pred->suc = E->suc;
       } else {
@@ -35,9 +32,7 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
 
       printf("Partition : %s -> ", (char *)E->data);
 
-      // Ajout dans la bonne sous-liste
       if (cmpFct(E->data, pivot->data) < 0) {
-          // Ajout en tête de `precedence`
           printf("precedence\n");
 
           E->suc = precedence->head;
@@ -53,7 +48,6 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
           precedence->head = E;
           precedence->numelm++; 
       } else {
-          // Ajout en tête de `posteriority`
           E->suc = posteriority->head;
           E->pred = NULL;
           if (posteriority->head) {
@@ -65,7 +59,7 @@ void partition(list_t *L, elmlist_t *pivot, list_t *precedence, list_t *posterio
           posteriority->numelm++; 
       }
 
-      E = next;  // Passe à l'élément suivant
+      E = next;
   }
 }
 
@@ -79,7 +73,6 @@ void quick_sort(list_t *L, int (*cmpFct)(void *, void *)) {
     list_t *precedence = new_list();
     list_t *posteriority = new_list();
 
-    // Retirer le pivot de la liste
     L->head = pivot->suc;
     if (L->head)
         L->head->pred = NULL;
@@ -89,7 +82,6 @@ void quick_sort(list_t *L, int (*cmpFct)(void *, void *)) {
     printf("Pivot choisi : %s\n", get_job_title((job_t *)pivot->data));
     partition(L, pivot, precedence, posteriority, cmpFct);
 
-    // Nettoyer l'ancienne liste (ne rien faire, on va la reconstruire)
     if (!is_empty(precedence)) {
         quick_sort(precedence, cmpFct);
     }
@@ -97,7 +89,6 @@ void quick_sort(list_t *L, int (*cmpFct)(void *, void *)) {
         quick_sort(posteriority, cmpFct);
     }
 
-    // Reconstituer L
     if (!is_empty(precedence)) {
         L->head = precedence->head;
         precedence->tail->suc = pivot;
@@ -118,7 +109,6 @@ void quick_sort(list_t *L, int (*cmpFct)(void *, void *)) {
 
     L->numelm = 1 + get_numelm(precedence) + get_numelm(posteriority);
 
-    // Libération mémoire des listes temporaires
     free(precedence);
     free(posteriority);
 }

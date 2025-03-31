@@ -2,10 +2,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "list_1.h"
-#include "list_2.h"
 #include "job_1.h"
 
-// Crée une liste vide
 list_t * new_list() {
     list_t * L = (list_t *)malloc(sizeof(list_t));
     if (!L) {
@@ -17,7 +15,6 @@ list_t * new_list() {
     return L;
 }
 
-// Supprime tous les éléments d'une liste et libère la mémoire
 void del_list(list_t ** ptrL, void (*ptrf)(void *)) {
     if (!ptrL || !*ptrL) return;
     clean(*ptrL);
@@ -25,7 +22,6 @@ void del_list(list_t ** ptrL, void (*ptrf)(void *)) {
     *ptrL = NULL;
 }
 
-// Nettoie la liste en supprimant ses éléments mais en gardant la liste
 void clean(list_t * L) {
     while (L->head) {
         elmlist_t * temp = L->head;
@@ -36,28 +32,23 @@ void clean(list_t * L) {
     L->numelm = 0;
 }
 
-// Vérifie si une liste est vide
 bool is_empty(list_t * L) {
     return (L->numelm == 0);
 }
 
-// Retourne la tête de la liste
 elmlist_t * get_head(list_t * L) {
     return L->head;
 }
 
-// Retourne la queue de la liste
 elmlist_t * get_tail(list_t * L) {
     return L->tail;
 }
 
-// Retourne le nombre d'éléments dans la liste
 int get_numelm(list_t * L) {
 
     return L->numelm;
 }
 
-// Ajoute un élément en tête de liste
 void cons(list_t * L, void * data) {
 
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
@@ -77,7 +68,6 @@ void cons(list_t * L, void * data) {
     L->numelm++;
 }
 
-// Ajoute un élément en queue de liste
 void queue(list_t * L, void * data) {
 
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
@@ -97,25 +87,22 @@ void queue(list_t * L, void * data) {
     L->numelm++;
 }
 
-// Trouve un élément dans la liste et met à jour ptrKey
 void find(list_t * L, void ** ptrKey, int (*cmpFct)(void *, void *), void (*delFct)(void *)) {
     for (elmlist_t * E = L->head; E; E = E->suc) {
         if (cmpFct(*ptrKey, E->data) == 0) {
-            printf("✅ Élément trouvé : %s\n", ((job_t *)E->data)->title);
+            printf("Élément trouvé : %s\n", ((job_t *)E->data)->title);
             
-            // Suppression SEULEMENT si l’élément n’est pas déjà dans G
             if (delFct && *ptrKey != E->data) {
                 delFct(*ptrKey);
             }
 
-            *ptrKey = E->data; // Mise à jour du pointeur
+            *ptrKey = E->data;
             return;
         }
     }
 }
 
 
-// Insère un élément dans la liste en respectant un ordre donné
 void ordered_insert(list_t * L, void * data, int (*cmp_ptrf)(void *, void *)) {
 
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
@@ -127,22 +114,22 @@ void ordered_insert(list_t * L, void * data, int (*cmp_ptrf)(void *, void *)) {
     new_elem->suc = NULL;
     new_elem->pred = NULL;
 
-    if (!L->head) {  // Si la liste est vide
+    if (!L->head) {
         L->head = L->tail = new_elem;
     } else {
         elmlist_t * current = L->head;
         while (current && cmp_ptrf(current->data, data) < 0) {
             current = current->suc;
         }
-        if (!current) {  // Ajout en fin de liste
+        if (!current) {
             new_elem->pred = L->tail;
             L->tail->suc = new_elem;
             L->tail = new_elem;
-        } else if (!current->pred) {  // Ajout en début de liste
+        } else if (!current->pred) {
             new_elem->suc = L->head;
             L->head->pred = new_elem;
             L->head = new_elem;
-        } else {  // Insertion entre deux éléments
+        } else {
             new_elem->suc = current;
             new_elem->pred = current->pred;
             current->pred->suc = new_elem;
@@ -152,7 +139,6 @@ void ordered_insert(list_t * L, void * data, int (*cmp_ptrf)(void *, void *)) {
     L->numelm++;
 }
 
-// Affiche les éléments d'une liste
 void view_list(list_t * L, void (*ptrf)(void *)) {
     printf("Liste : ");
     for (elmlist_t * E = L->head; E; E = E->suc) {

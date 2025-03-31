@@ -3,9 +3,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include "list_1.h"
-#include "list_2.h"
 #include "job_1.h"
-#include "job_2.h"
 #include "rank.h"
 
 void ranking(list_t * G) {
@@ -61,7 +59,6 @@ void prune(list_t * G) {
 
 void marges(list_t * G) {
     assert(G);
-    // Au plus tôt
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
         job_t * J = get_data(E);
         if (J->rank == 0) J->au_plus_tot = 0;
@@ -86,7 +83,6 @@ void marges(list_t * G) {
         if (!updated) break;
     }
 
-    // Au plus tard
     double duree = 0;
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
         job_t * J = get_data(E);
@@ -115,7 +111,6 @@ void marges(list_t * G) {
         }
     }
 
-    // Marges et critique
     for (elmlist_t * E = get_head(G); E; E = get_suc(E)) {
         job_t * J = get_data(E);
         J->marge_totale = J->au_plus_tard - J->au_plus_tot;

@@ -1,5 +1,3 @@
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,17 +18,17 @@ list_t * read_graph(char * filename) {
 
     list_t * G = new_list();
     assert(G);
-    char job_name[100];  // ✅ Taille fixe pour éviter `BUFSIZ`
+    char job_name[100];
 
-    while (fscanf(fd, "%99s", job_name) == 1) {  // ✅ Protection contre les dépassements
+    while (fscanf(fd, "%99s", job_name) == 1) {
         if (strcmp(job_name, "NIL") == 0) continue;
 
         job_t * J = new_job(job_name);
         find(G, (void **)&J, &titleJobCmp_void, &free_job_void);
         if (G->head && G->head->data == J){
-            printf("⚠ %s est déjà dans G (pas besoin de l'insérer)\n", J->title);
+            printf("%s est déjà dans G (pas besoin de l'insérer)\n", J->title);
         } else {
-            printf("✅ Ajout manuel de %s dans G\n", J->title);
+            printf("Ajout manuel de %s dans G\n", J->title);
             elmlist_t *newElem = malloc(sizeof(elmlist_t));
             newElem->data = J;
             newElem->suc = G->head;
@@ -47,7 +45,7 @@ list_t * read_graph(char * filename) {
             G->head->data = J;
             G->head->suc = G->head->pred = NULL;
             G->numelm = 1;
-            printf("⚠ Insertion manuelle de la première tâche : %s\n", J->title);
+            printf("Insertion manuelle de la première tâche : %s\n", J->title);
         }
         
         printf("Après find: J->title=%s, G->head=%p, numelm=%d\n", J->title, G->head, G->numelm);
@@ -79,10 +77,9 @@ list_t * read_graph(char * filename) {
         J->critique = false;
     }
 
-    fclose(fd);  // ✅ Fermeture correcte du fichier
+    fclose(fd);
     view_list(G, &view_job_void);
     printf("Vérification après read_graph() : head=%p, tail=%p, numelm=%d\n", G->head, G->tail, G->numelm);
 
     return G;
 }
-

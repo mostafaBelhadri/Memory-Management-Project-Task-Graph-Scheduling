@@ -4,9 +4,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include "job_1.h"
-#include "job_2.h"
 #include "list_1.h"
-#include "list_2.h"
 #include "rank.h"
 
 int main(int argc, char ** argv){
@@ -14,10 +12,10 @@ int main(int argc, char ** argv){
 
     list_t * G = read_graph(argv[1]);
     printf("Liste des tâches lue\n");
-    view_list(G, &view_job_void);  // ✅ Correction
+    view_list(G, &view_job_void);
 
     printf("Liste des tâches triée par degré d'entrée croissant\n");
-    quick_sort(G, &iDegreeJobCmp_void);  // ✅ Correction
+    quick_sort(G, &iDegreeJobCmp_void);
     view_list(G, &view_job_void);  
 
     printf("Liste des tâches triée par rang croissant\n");
