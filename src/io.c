@@ -4,9 +4,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include "job_1.h"
-#include "job_2.h"
 #include "list_1.h"
-#include "list_2.h"
 #include "rank.h"
 
 list_t * read_graph(char * filename) {
