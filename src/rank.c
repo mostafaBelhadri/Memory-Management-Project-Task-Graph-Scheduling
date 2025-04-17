@@ -118,3 +118,29 @@ void marges(list_t * G) {
         J->critique = (J->marge_totale == 0);
     }
 }
+
+void ajouter_alpha_omega(list_t *G) {
+    job_t *alpha = new_job("alpha");
+    job_t *omega = new_job("omega");
+
+    for (elmlist_t *E = get_head(G); E; E = get_suc(E)) {
+        job_t *J = get_data(E);
+
+        if (get_numelm(J->precedence) == 0) {
+            cons(J->precedence, alpha);
+            cons(alpha->posteriority, J);
+            incr_job_iDegree(J);
+            incr_job_oDegree(alpha);
+        }
+
+        if (get_numelm(J->posteriority) == 0) {
+            cons(J->posteriority, omega);
+            cons(omega->precedence, J);
+            incr_job_oDegree(J);
+            incr_job_iDegree(omega);
+        }
+    }
+
+    find(G, (void **)&alpha, &titleJobCmp_void, &free_job_void);
+    find(G, (void **)&omega, &titleJobCmp_void, &free_job_void);
+}

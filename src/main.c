@@ -11,6 +11,7 @@ int main(int argc, char ** argv){
     if(argc < 2) exit(-1);
 
     list_t * G = read_graph(argv[1]);
+    ajouter_alpha_omega(G);
     printf("Liste des tâches lue\n");
     view_list(G, &view_job_void);
 
