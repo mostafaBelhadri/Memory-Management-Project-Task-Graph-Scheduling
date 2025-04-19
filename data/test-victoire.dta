@@ -1,0 +1,5 @@
+A   2   NIL
+B   4   A NIL
+C   3   A NIL
+D   2   B C NIL
+E   5   D NIL
