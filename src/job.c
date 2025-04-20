@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
-#include "job_1.h"
-#include "list_1.h"
+#include "../includes/job_1.h"
+#include "../includes/list_1.h"
 
 job_t * new_empty_job() {
     job_t * J = calloc(1, sizeof(job_t));
@@ -27,23 +27,17 @@ job_t * new_empty_job() {
 job_t * new_job(char * title) {
     job_t * J = new_empty_job();
     J->title = strdup(title);
-    J->title = strdup(title);
-printf("Titre stocké dans new_job : %s\n", J->title);
-
     return J;
 }
 
 int titleJobCmp(job_t *J1, job_t *J2) {
     return strcmp(J1->title, J2->title);
-    
 }
 
 void free_job(job_t ** ptrJ) {
     assert(ptrJ && *ptrJ);
-
     del_list(&(*ptrJ)->precedence, NULL);
     del_list(&(*ptrJ)->posteriority, NULL);
-
     if ((*ptrJ)->title) free((*ptrJ)->title);
     free(*ptrJ);
     *ptrJ = NULL;
@@ -80,13 +74,10 @@ int iDegreeJobCmp(job_t * J1, job_t * J2) {
 }
 
 int iDegreeJobCmp_void(void *a, void *b) {
-    
     return iDegreeJobCmp((job_t *)a, (job_t *)b);
 }
 
 int titleJobCmp_void(void *a, void *b) {
-    printf("Comparaison dans find : %s vs %s\n", ((job_t *)a)->title, ((job_t *)b)->title);
-
     return titleJobCmp((job_t *)a, (job_t *)b);
 }
 
@@ -95,22 +86,10 @@ void free_job_void(void *J) {
 
     job_t *job = (job_t *)J;
 
-    if (job->title) {
-        printf("Libération de la tâche dans free_job_void : %s\n", job->title);
-    } else {
-        printf("Tentative de libération d'une tâche sans titre !\n");
-    }
-
     if (job->precedence == NULL && job->posteriority == NULL) {
         free(job->title);
         free(job);
-    } else {
-        printf("Tâche encore référencée, non libérée !\n");
     }
-    printf("Tentative de libération de %s - Référencée dans G ? %s\n",
-        ((job_t *)J)->title,
-        (((job_t *)J)->precedence || ((job_t *)J)->posteriority) ? "OUI" : "NON");
- 
 }
 
 void view_job_void(void *J) {

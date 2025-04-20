@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#include "list_1.h"
-#include "job_1.h"
+#include "../includes/job_1.h"
+#include "../includes/list_1.h"
 
 list_t * new_list() {
     list_t * L = (list_t *)malloc(sizeof(list_t));
@@ -45,12 +45,10 @@ elmlist_t * get_tail(list_t * L) {
 }
 
 int get_numelm(list_t * L) {
-
     return L->numelm;
 }
 
 void cons(list_t * L, void * data) {
-
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
     if (!new_elem) {
         perror("Erreur d'allocation mémoire");
@@ -69,7 +67,6 @@ void cons(list_t * L, void * data) {
 }
 
 void queue(list_t * L, void * data) {
-
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
     if (!new_elem) {
         perror("Erreur d'allocation mémoire");
@@ -90,21 +87,16 @@ void queue(list_t * L, void * data) {
 void find(list_t * L, void ** ptrKey, int (*cmpFct)(void *, void *), void (*delFct)(void *)) {
     for (elmlist_t * E = L->head; E; E = E->suc) {
         if (cmpFct(*ptrKey, E->data) == 0) {
-            printf("Élément trouvé : %s\n", ((job_t *)E->data)->title);
-            
             if (delFct && *ptrKey != E->data) {
                 delFct(*ptrKey);
             }
-
             *ptrKey = E->data;
             return;
         }
     }
 }
 
-
 void ordered_insert(list_t * L, void * data, int (*cmp_ptrf)(void *, void *)) {
-
     elmlist_t * new_elem = (elmlist_t *)malloc(sizeof(elmlist_t));
     if (!new_elem) {
         perror("Erreur d'allocation mémoire");
@@ -140,11 +132,9 @@ void ordered_insert(list_t * L, void * data, int (*cmp_ptrf)(void *, void *)) {
 }
 
 void view_list(list_t * L, void (*ptrf)(void *)) {
-    printf("Liste : ");
     for (elmlist_t * E = L->head; E; E = E->suc) {
         ptrf(E->data);
     }
-    printf("\n");
 }
 
 void * get_data(elmlist_t * E) {

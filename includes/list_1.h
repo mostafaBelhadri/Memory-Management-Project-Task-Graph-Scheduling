@@ -44,7 +44,7 @@ elmlist_t * get_suc(elmlist_t *E);
 
 void * get_data(elmlist_t *E);
 
-list_t * read_graph(char *filename);
+list_t * read_graph(const char *filename);
 
 void set_suc(elmlist_t * E, elmlist_t * next);
 
