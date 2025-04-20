@@ -1,26 +1,29 @@
-TARGET = projet
-
 CC = gcc
+CFLAGS = -Wall -Wextra -Iincludes -g
 
-CFLAGS = -Wall -Wextra -Werror -Iincludes
-
+# Répertoires
 SRC_DIR = src
 OBJ_DIR = obj
+BIN = projet
 
-SRC_FILES = $(wildcard $(SRC_DIR)/*.c)
-OBJ_FILES = $(SRC_FILES:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+SRCS = $(wildcard $(SRC_DIR)/*.c)
+OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SRCS))
 
-$(TARGET): $(OBJ_FILES)
-	$(CC) $(OBJ_FILES) -o $(TARGET)
+all: $(BIN)
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BIN): $(OBJS)
+$(CC) $(CFLAGS) -o $@ $^
 
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+@mkdir -p $(OBJ_DIR)
+$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(OBJ_DIR) $(TARGET)
+rm -rf $(OBJ_DIR)/*.o
 
-.PHONY: all clean
-all: $(TARGET)
+fclean: clean
+rm -f $(BIN)
+
+re: fclean all
+
+.PHONY: all clean fclean re
