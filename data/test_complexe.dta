@@ -1,0 +1,22 @@
+A   2   NIL
+B   3   A NIL
+C   4   A NIL
+D   2   B C NIL
+E   5   B NIL
+F   3   D NIL
+G   6   D NIL
+H   2   F G NIL
+I   1   E NIL
+J   2   H I NIL
+K   4   J NIL
+L   2   K NIL
+M   3   L NIL
+N   1   H NIL
+O   2   N M NIL
+P   2   O NIL
+Q   3   P NIL
+R   1   A NIL
+S   2   R NIL
+T   3   S NIL
+U   2   T NIL
+V   1   U NIL
